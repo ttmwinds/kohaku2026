@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>楽譜くじ - 紅白合戦2026｜TTM WINDS 完整互動 Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter"', '"Noto Sans TC"', '-apple-system', 'BlinkMacSystemFont', '"PingFang HK"', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FFF8F2',
+            paper: '#FFFFFF',
+            ink: '#2B2421',
+            muted: '#7A6B65',
+            coral: '#FF9E7D',
+            'coral-dark': '#F27C54',
+            redteam: '#E04F4F',
+            'redteam-dark': '#C43636',
+            gold: '#F5B942',
+            'gold-soft': '#FFF6DC',
+            line: '#EFE4DC',
+          },
+          boxShadow: {
+            soft: '0 10px 26px rgba(96, 61, 46, 0.08)',
+            card: '0 6px 18px rgba(96, 61, 46, 0.07)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, #FFE6D8 0%, transparent 32%),
+        radial-gradient(circle at 88% 85%, #FFE9DC 0%, transparent 30%),
+        #FFF8F2;
+      color: #2B2421;
+      min-height: 100vh;
+    }
+
+    /* Step 1: Square Sheet Music Wall */
+    .cd-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cd-tile-red {
+      background: linear-gradient(145deg, #E04F4F 0%, #C83B3B 100%);
+      color: #FFFFFF;
+      border: 1.5px solid #C43636;
+    }
+    .cd-tile-white {
+      background: #FFFFFF;
+      color: #2B2421;
+      border: 1.5px solid #E5D9CF;
+    }
+
+    /* Subtle 5-Line Musical Staff (五線譜) Background */
+    .sheet-staff {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 5px,
+        rgba(255, 255, 255, 0.16) 5px,
+        rgba(255, 255, 255, 0.16) 6px
+      );
+      background-size: 100% 34px;
+      background-position: 0 18px;
+      mask-image: linear-gradient(to bottom, transparent 4%, black 30%, black 80%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 4%, black 30%, black 80%, transparent 100%);
+    }
+    .cd-tile-white .sheet-staff {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0,
+        transparent 5px,
+        rgba(122, 107, 101, 0.14) 5px,
+        rgba(122, 107, 101, 0.14) 6px
+      );
+    }
+
+    /* Treble / Bass Clef Watermark */
+    .sheet-clef {
+      position: absolute;
+      right: -2px;
+      bottom: -8px;
+      font-size: 56px;
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+      font-family: Georgia, "Times New Roman", serif;
+      opacity: 0.16;
+    }
+    .cd-tile-red .sheet-clef { color: #FFFFFF; }
+    .cd-tile-white .sheet-clef { color: #7A6B65; opacity: 0.12; }
+
+    /* Dog-ear Folded Paper Corner (top-right) */
+    .dog-ear {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 18px;
+      height: 18px;
+      pointer-events: none;
+      z-index: 15;
+      border-bottom-left-radius: 5px;
+    }
+    .cd-tile-red .dog-ear {
+      background: linear-gradient(225deg, #FFF8F2 50%, rgba(255, 255, 255, 0.38) 50%);
+      box-shadow: -1px 1px 3px rgba(0, 0, 0, 0.18);
+    }
+    .cd-tile-white .dog-ear {
+      background: linear-gradient(225deg, #FFF8F2 50%, #E5D9CE 50%);
+      box-shadow: -1px 1px 3px rgba(96, 61, 46, 0.14);
+    }
+
+    /* 10s Audio Preview Progress Bar */
+    .preview-progress-track {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 4px;
+      background: rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+      z-index: 20;
+    }
+    .cd-tile-white .preview-progress-track {
+      background: rgba(122, 107, 101, 0.15);
+    }
+    .preview-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #F5B942;
+      transition: width 0.12s linear;
+    }
+
+    /* SP Golden Glow */
+    @keyframes goldShimmer {
+      0%, 100% { box-shadow: 0 0 0 2px #F5B942, 0 4px 14px rgba(245, 185, 66, 0.35); }
+      50% { box-shadow: 0 0 0 3px #FFD466, 0 6px 20px rgba(245, 185, 66, 0.65); }
+    }
+    .cd-tile-sp {
+      animation: goldShimmer 2.4s ease-in-out infinite;
+    }
+
+    /* Stationary Hover for Step 2 Cards (Zero translateY / scale jitter) */
+    .pick-prize-btn {
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+    .pick-prize-btn:hover {
+      border-color: #F27C54;
+      box-shadow: 0 10px 24px rgba(96, 61, 46, 0.14);
+      background-color: #FFFCFA;
+    }
+
+    @keyframes cardFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .reveal-fade {
+      animation: cardFadeIn 0.28s ease forwards;
+    }
+
+    /* Top Banner with Smooth Fade-Out into #FFF8F2 Cream Background */
+    .hero-banner {
+      position: relative;
+      width: 100%;
+      height: 320px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #FF9E7D 0%, #E04F4F 55%, #F5B942 100%);
+    }
+    @media (min-width: 640px) {
+      .hero-banner {
+        height: 460px;
+      }
+    }
+    .hero-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .hero-banner-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 248, 242, 0.0) 0%,
+        rgba(255, 248, 242, 0.06) 64%,
+        rgba(255, 248, 242, 0.72) 86%,
+        #FFF8F2 100%
+      );
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <!-- Full-Width Top Hero Banner -->
+  <div class="hero-banner">
+    <img
+      id="heroBannerImg"
+      src="https://drive.google.com/thumbnail?id=1ccBdCAiiQU8sNLZTxMm9EkyY4952ZDEf&sz=w1600"
+      alt="楽譜くじ - 紅白合戦2026 Banner"
+      referrerpolicy="no-referrer"
+      onerror="this.style.opacity='0'; document.getElementById('bannerPickBtn').classList.remove('hidden');"
+    />
+    <div class="hero-banner-fade"></div>
+
+    <!-- Preview Helper: Pick local banner image directly inside Preview -->
+    <button
+      id="bannerPickBtn"
+      type="button"
+      class="hidden absolute top-3 left-3 z-20 bg-white/90 hover:bg-white text-ink text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow border border-line backdrop-blur transition-colors"
+    >
+      載入 Banner 圖預覽
+    </button>
+    <input id="bannerFileInput" type="file" accept="image/*" class="hidden" />
+
+    <!-- Top Language Switcher (Pinned to Banner Top-Right so it doesn't shift with the title) -->
+    <div class="absolute top-3 right-3 z-20">
+      <div class="inline-flex items-center gap-1 bg-paper/90 backdrop-blur border border-line rounded-full p-1 shadow-sm" role="group" aria-label="Language switcher">
+        <button type="button" data-lang="zh" class="lang-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full transition-colors bg-ink text-white">繁中</button>
+        <button type="button" data-lang="en" class="lang-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full transition-colors text-muted hover:text-ink">EN</button>
+        <button type="button" data-lang="ja" class="lang-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full transition-colors text-muted hover:text-ink">日本語</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="w-full max-w-4xl mx-auto px-3 sm:px-5 -mt-20 sm:-mt-28 md:-mt-32 relative z-10 pb-32">
+    <!-- Top Header -->
+    <header class="text-center mb-4">
+      <div class="flex flex-col items-center justify-center">
+        <img
+          id="heroTitleImg"
+          src="https://drive.google.com/thumbnail?id=1s9YvqeViYj-QGq09Ne-p19yEc0dz43LV&sz=w1600"
+          alt="楽譜くじ 紅白合戦 2026"
+          referrerpolicy="no-referrer"
+          class="w-full max-w-[440px] sm:max-w-[640px] h-auto mx-auto drop-shadow-md"
+          onerror="this.classList.add('hidden'); document.getElementById('titleFallback').classList.remove('hidden'); document.getElementById('titlePickBtn').classList.remove('hidden');"
+        />
+        <!-- Fallback text if image fails to load -->
+        <div id="titleFallback" class="hidden">
+          <div class="inline-flex items-center gap-1.5 bg-coral text-white text-[11px] font-extrabold tracking-wider px-3 py-1 rounded-full shadow-sm mb-2">
+            <span>TTM WINDS</span>
+            <span>×</span>
+            <span>紅白合戦2026</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black text-ink tracking-tight">楽譜くじ 互動抽籤 Demo</h1>
+        </div>
+        <button
+          id="titlePickBtn"
+          type="button"
+          class="hidden mt-2 bg-white/90 hover:bg-white text-ink text-[11px] font-extrabold px-3 py-1 rounded-full shadow border border-line transition-colors"
+        >
+          載入標題圖預覽
+        </button>
+        <input id="titleFileInput" type="file" accept="image/*" class="hidden" />
+      </div>
+      <p id="headerSubtitle" class="text-xs sm:text-sm text-muted mt-1.5">1 揀心水 ＋ 2 盲抽 → 3 揀 1 領取免費樂譜</p>
+
+      <!-- Step Indicator -->
+      <div class="flex items-center justify-center gap-2 mt-3.5">
+        <span id="stepDot1" class="text-[11px] font-bold px-3 py-1 rounded-full bg-ink text-white transition-colors">1. 揀心水曲</span>
+        <span class="text-muted text-xs">→</span>
+        <span id="stepDot2" class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#EFE4DC] text-muted transition-colors">2. 抽籤 3 揀 1</span>
+        <span class="text-muted text-xs">→</span>
+        <span id="stepDot3" class="text-[11px] font-bold px-3 py-1 rounded-full bg-[#EFE4DC] text-muted transition-colors">3. 投票領譜</span>
+      </div>
+    </header>
+
+    <!-- ===================================== -->
+    <!-- STEP 1: 29-Song Sheet Music Wall      -->
+    <!-- ===================================== -->
+    <section id="step1Section">
+      <!-- Live Red vs White Tug-of-War Progress Bar (Synced with Step 3) -->
+      <div class="bg-paper border border-line rounded-[20px] p-3.5 sm:p-4 shadow-card mb-3.5">
+        <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+          <span class="text-ink"><span id="step1WhiteLabel">白組</span> <span id="step1WhiteCount">48</span> <span id="step1WhiteUnit">票</span> (<span id="step1WhitePct">48%</span>)</span>
+          <span id="liveStatusLabel" class="text-[10.5px] font-bold text-muted hidden sm:inline">即時戰況</span>
+          <span class="text-redteam"><span id="step1RedLabel">紅組</span> <span id="step1RedCount">52</span> <span id="step1RedUnit">票</span> (<span id="step1RedPct">52%</span>)</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-[#FFECEC] border border-[#EADAD0] overflow-hidden flex">
+          <div id="step1WhiteBar" class="h-full bg-[#EFE6DC] transition-all duration-300" style="width: 48%"></div>
+          <div id="step1RedBar" class="h-full bg-redteam transition-all duration-300" style="width: 52%"></div>
+        </div>
+      </div>
+
+      <!-- Filter Pills & Legend -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+        <div id="filterPills" class="flex items-center gap-1.5">
+          <!-- Rendered by JS -->
+        </div>
+        <div id="wallHintText" class="text-[11px] text-muted font-medium">
+          點曲目揀選 · 右下角 <span class="font-bold text-ink">▶ 10s</span> 隨時可播／停
+        </div>
+      </div>
+
+      <!-- Concise Legend explaining the 5 Wind Instrument SVG Icons -->
+      <div id="instrumentLegend" class="bg-paper/80 border border-line rounded-xl px-3 py-2 mb-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10.5px] sm:text-[11px] font-semibold text-muted">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Responsive Square Grid: 3 cols mobile, 4-5 cols desktop -->
+      <div id="songCatalog" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 sm:gap-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Sticky Centered Footer Action Bar -->
+      <div class="fixed bottom-0 left-0 right-0 z-40 bg-cream/95 backdrop-blur border-t border-line px-4 py-3 shadow-[0_-6px_20px_rgba(96,61,46,0.08)]">
+        <div class="max-w-4xl mx-auto flex flex-col items-center justify-center gap-1.5 text-center">
+          <div id="selectedPreview" class="text-[11px] sm:text-xs font-bold text-muted truncate max-w-full">
+            未揀選心水曲（請喺上面撳 1 首）
+          </div>
+          <button id="startGashaBtn" type="button" disabled class="w-full max-w-xs sm:max-w-sm px-8 py-3.5 rounded-2xl font-black text-base sm:text-lg tracking-wide bg-coral-dark text-white shadow-lg disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#e56b43] transition-colors">
+            立即抽籤（3 揀 1）
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- STEP 2: Instant 3-Choice Result       -->
+    <!-- (NO Pokeball / NO Loading Animation)  -->
+    <!-- ===================================== -->
+    <section id="step2Section" class="hidden">
+      <div id="gashaCardsStage" class="max-w-2xl mx-auto">
+        <div class="text-center mb-4">
+          <span id="step2Badge" class="inline-block bg-gold-soft text-[#7A5200] border border-gold text-[11px] font-extrabold px-3 py-1 rounded-full mb-1.5">
+            抽籤完成｜3 揀 1
+          </span>
+          <h2 id="step2Heading" class="text-2xl sm:text-3xl font-black text-ink">撳你最想帶走嗰 1 首樂譜</h2>
+          <p id="step2Sub" class="text-xs sm:text-sm text-muted mt-1">另外 2 首會留喺結果頁底做補購入口（分享仲可解鎖額外折扣碼）</p>
+        </div>
+
+        <div id="drawnCardsContainer" class="flex flex-col gap-3">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="text-center mt-5">
+          <button id="backToStep1Btn" type="button" class="text-xs font-bold text-muted hover:text-ink underline underline-offset-4 px-3 py-2">
+            ← 返回樂譜牆重揀
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================== -->
+    <!-- STEP 3: Final Result & Voting         -->
+    <!-- ===================================== -->
+    <section id="step3Section" class="hidden max-w-md mx-auto flex flex-col gap-4">
+      <!-- Return to 3-Choice Button -->
+      <div class="flex items-center justify-between">
+        <button id="backToStep2Btn" type="button" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-ink bg-paper hover:bg-[#FAF3EE] border border-line px-3.5 py-2 rounded-xl shadow-sm transition-colors">
+          ← 返回 3 揀 1
+        </button>
+        <span id="backToStep2Hint" class="text-[11px] font-bold text-muted">隨時可以返去睇返另外 2 首</span>
+      </div>
+
+      <!-- Winning Song Card -->
+      <div id="resultCard" class="bg-paper border-2 border-coral rounded-[22px] p-5 shadow-soft">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-1.5">
+            <span id="resCode" class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-[#F6ECE6] text-ink">KH26-10</span>
+            <span id="resTeamBadge" class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full"></span>
+          </div>
+          <span id="resSpBadge" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-gold text-[#3D2A00]">★ SP 特別曲</span>
+        </div>
+
+        <h2 id="resTitle" class="text-2xl sm:text-3xl font-black text-ink leading-snug mt-1"></h2>
+        <p id="resArtist" class="text-sm font-medium text-muted mb-3"></p>
+
+        <!-- suitable for + 5 Wind Instrument SVG Icons WITH Key Text Labels -->
+        <div class="mb-4">
+          <div class="text-[11px] font-bold text-muted mb-1.5">suitable for</div>
+          <div id="resInstruments" class="flex flex-wrap gap-1.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Promo Code Box -->
+        <div class="bg-[#FFF6F1] border-2 border-dashed border-coral rounded-2xl p-3 flex items-center justify-between gap-2 mb-4">
+          <div>
+            <div id="promoLabel" class="text-[10.5px] font-semibold text-muted">100% Off 抽中領取碼（Gumroad 結帳用）</div>
+            <div id="resPromoCode" class="text-xl font-black tracking-widest text-coral-dark">KH26-10FREE</div>
+          </div>
+          <button id="copyCodeBtn" type="button" class="shrink-0 bg-ink hover:bg-[#413733] text-white text-xs font-extrabold px-3.5 py-2.5 rounded-xl transition-colors">
+            複製碼
+          </button>
+        </div>
+
+        <!-- Dual Team Vote-to-Gumroad CTAs -->
+        <p id="votePrompt" class="text-xs font-extrabold text-center text-ink mb-2.5">
+          撳下面任一陣營掣 ＝ 自動投票 ＋ 前往 Gumroad 領取
+        </p>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="voteWhiteBtn" type="button" class="rounded-2xl py-3 px-2 bg-[#FFFDF9] hover:bg-[#FAF3EE] text-ink border-2 border-[#D9CFC7] shadow-sm transition-colors flex flex-col items-center gap-0.5 text-center">
+            <span id="voteWhiteTitle" class="text-sm font-black">白組 WHITE</span>
+            <span id="voteWhiteSub" class="text-[10.5px] font-bold text-muted">投票並前往 Gumroad 領取</span>
+          </button>
+          <button id="voteRedBtn" type="button" class="rounded-2xl py-3 px-2 bg-redteam hover:bg-redteam-dark text-white border-2 border-[#C93C3C] shadow-sm transition-colors flex flex-col items-center gap-0.5 text-center">
+            <span id="voteRedTitle" class="text-sm font-black">紅組 RED</span>
+            <span id="voteRedSub" class="text-[10.5px] font-bold text-white/90">投票並前往 Gumroad 領取</span>
+          </button>
+        </div>
+
+        <p id="voteFootnote" class="text-[11px] text-muted text-center leading-relaxed mt-3">
+          開票後贏出陣營會收到專屬折扣碼（<strong class="text-ink">KOHAKU26-WHITE</strong> / <strong class="text-ink">KOHAKU26-RED</strong>），每個抽籤結果只會計算 1 次有效投票，但可以隨時再撳掣去 Gumroad 領譜。
+        </p>
+      </div>
+
+      <!-- Live Red vs White Tug-of-War Progress Bar (Result Page) -->
+      <div class="bg-paper border border-line rounded-[20px] p-4 shadow-card">
+        <div class="flex items-center justify-between text-xs font-extrabold mb-2">
+          <span class="text-ink"><span id="resWhiteLabel">白組</span> <span id="whiteCount">48</span> <span id="resWhiteUnit">票</span> (<span id="whitePct">48%</span>)</span>
+          <span class="text-redteam"><span id="resRedLabel">紅組</span> <span id="redCount">52</span> <span id="resRedUnit">票</span> (<span id="redPct">52%</span>)</span>
+        </div>
+        <div class="w-full h-3.5 rounded-full bg-[#FFECEC] border border-[#EADAD0] overflow-hidden flex">
+          <div id="whiteBar" class="h-full bg-[#EFE6DC] transition-all duration-300" style="width: 48%"></div>
+          <div id="redBar" class="h-full bg-redteam transition-all duration-300" style="width: 52%"></div>
+        </div>
+        <div class="flex items-center justify-between text-[10.5px] text-muted mt-1.5 font-medium">
+          <span id="winCodeWhite">贏組碼：KOHAKU26-WHITE</span>
+          <span id="winCodeRed">贏組碼：KOHAKU26-RED</span>
+        </div>
+      </div>
+
+      <!-- Other 2 Songs (Add-on / Bundle) + Share 3 Friends Unlock -->
+      <div class="bg-paper border border-line rounded-[20px] p-4 shadow-card">
+        <h3 id="otherSongsTitle" class="text-xs font-black text-ink mb-2.5">今次另外 2 首遺珠（可單曲／Bundle 補購）</h3>
+        <div id="otherSongsList" class="flex flex-col gap-2 mb-3.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Share 3 Friends Bonus Code Unlock Box -->
+        <div class="bg-[#FFF6F1] border border-coral/60 rounded-2xl p-3.5">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="shareUnlockHeading" class="text-xs font-black text-ink">分享畀 3 位朋友解鎖折扣碼</span>
+            <span id="shareProgressText" class="text-[11px] font-extrabold text-coral-dark bg-white px-2 py-0.5 rounded-full border border-coral/40">0 / 3</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-[#F3E2D8] overflow-hidden mb-2.5">
+            <div id="shareProgressBar" class="h-full bg-coral-dark transition-all duration-300" style="width: 0%"></div>
+          </div>
+
+          <button id="shareUnlockBtn" type="button" class="w-full bg-ink hover:bg-[#413733] text-white text-xs font-extrabold py-2.5 rounded-xl transition-colors mb-2">
+            分享畀朋友（複製文案＋計 1 次）
+          </button>
+
+          <!-- Unlocked Bonus Code Display -->
+          <div id="bonusCodeBox" class="hidden bg-gold-soft border border-gold rounded-xl p-2.5 flex items-center justify-between gap-2 mt-1">
+            <div>
+              <div id="bonusUnlockedLabel" class="text-[10px] font-bold text-[#7A5200]">🎉 已解鎖遺珠補購折扣碼</div>
+              <div class="text-base font-black tracking-wider text-ink">KH26-BONUS</div>
+            </div>
+            <button id="copyBonusBtn" type="button" class="shrink-0 bg-gold hover:bg-[#e5aa32] text-[#3D2A00] text-[11px] font-black px-3 py-1.5 rounded-lg transition-colors">
+              複製碼
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Replay & Share Buttons -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="redrawBtn" type="button" class="bg-paper hover:bg-[#FAF3EE] border border-line text-ink text-xs font-extrabold py-3 rounded-xl shadow-sm transition-colors">
+          返回 3 揀 1
+        </button>
+        <button id="shareBtn" type="button" class="bg-paper hover:bg-[#FAF3EE] border border-line text-ink text-xs font-extrabold py-3 rounded-xl shadow-sm transition-colors">
+          複製抽獎結果文案
+        </button>
+      </div>
+    </section>
+
+    <!-- Footer: Copyright & Social Links (YT, IG, FB, X/Twitter, Threads) -->
+    <footer class="mt-12 pt-6 border-t border-line text-center">
+      <div class="flex items-center justify-center gap-3 mb-3">
+        <!-- YouTube -->
+        <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" aria-label="YouTube" class="w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center text-muted hover:text-[#FF0000] hover:border-[#FF0000] transition-colors shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+          </svg>
+        </a>
+        <!-- Instagram -->
+        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center text-muted hover:text-[#E1306C] hover:border-[#E1306C] transition-colors shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+            <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+          </svg>
+        </a>
+        <!-- Facebook -->
+        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center text-muted hover:text-[#1877F2] hover:border-[#1877F2] transition-colors shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M22.675 0h-21.35C.597 0 0 .597 0 1.325v21.351C0 23.403.597 24 1.325 24H12.82v-9.294H9.692v-3.622h3.128V8.413c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12V24h6.116c.73 0 1.323-.597 1.323-1.324V1.325C24 .597 23.403 0 22.675 0z"/>
+          </svg>
+        </a>
+        <!-- Twitter / X -->
+        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="Twitter / X" class="w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center text-muted hover:text-ink hover:border-ink transition-colors shadow-sm">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+        <!-- Threads -->
+        <a href="https://www.threads.net/" target="_blank" rel="noopener noreferrer" aria-label="Threads" class="w-9 h-9 rounded-full bg-paper border border-line flex items-center justify-center text-muted hover:text-ink hover:border-ink transition-colors shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12.186 24h-.007c-3.581-.024-6.334-1.205-8.184-3.509C2.35 18.44 1.5 15.586 1.472 12.01v-.017c.03-3.579.879-6.43 2.525-8.482C5.845 1.205 8.6.024 12.18 0h.014c2.746.02 5.043.725 6.826 2.098 1.677 1.29 2.858 3.13 3.509 5.467l-2.04.569c-1.104-3.96-3.898-5.984-8.304-6.015-2.91.022-5.11.936-6.54 2.717C4.307 6.504 3.616 8.914 3.589 12c.027 3.086.718 5.496 2.057 7.164 1.43 1.783 3.631 2.698 6.54 2.717 2.623-.02 4.358-.631 5.8-2.045 1.647-1.613 1.618-3.593 1.09-4.798-.31-.71-.873-1.3-1.634-1.75-.192 1.352-.622 2.446-1.284 3.272-.886 1.102-2.14 1.704-3.73 1.79-1.202.065-2.361-.218-3.259-.801-1.063-.689-1.685-1.74-1.752-2.96-.065-1.187.408-2.26 1.33-3.017.88-.724 2.088-1.122 3.595-1.185 1.033-.043 1.988.065 2.857.272-.096-.59-.3-1.055-.617-1.4-.415-.448-1.056-.683-1.906-.699h-.033c-.745 0-1.61.224-2.133.914l-1.617-1.227c.887-1.17 2.275-1.786 3.77-1.786h.05c1.436.027 2.587.49 3.421 1.376.817.868 1.244 2.075 1.27 3.588l.004.241c.97.45 1.762 1.103 2.313 1.92.815 1.207 1.064 2.828.686 4.448-.47 2.01-1.622 3.635-3.243 4.576-1.58.918-3.655 1.39-6.167 1.404zm.362-8.215c-.078 0-.157.002-.236.006-1.767.074-2.856.814-2.804 1.905.052.964 1.031 1.564 2.495 1.484 1.124-.061 1.964-.445 2.497-1.14.41-.536.697-1.26.854-2.155-.863-.068-1.808-.1-2.806-.1z"/>
+          </svg>
+        </a>
+      </div>
+      <p class="text-[11px] font-semibold text-muted">
+        © 2026 TTM WINDS. All rights reserved.
+      </p>
+    </footer>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-ink text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 max-w-[90vw] text-center"></div>
+
+  <script>
+    // ==============================================
+    // 3-Language i18n Dictionary (zh / en / ja)
+    // ==============================================
+    const STORAGE_KEY_LANG = "kh26_demo_lang_v1";
+    const I18N = {
+      zh: {
+        headerSubtitle: "1 揀心水 ＋ 2 盲抽 → 3 揀 1 領取免費樂譜",
+        step1Dot: "1. 揀心水曲",
+        step2Dot: "2. 抽籤 3 揀 1",
+        step3Dot: "3. 投票領譜",
+        white: "白組",
+        red: "紅組",
+        votesUnit: "票",
+        liveStatus: "即時戰況",
+        wallHint: `點曲目揀選 · 右下角 <span class="font-bold text-ink">▶ 10s</span> 隨時可播／停`,
+        legendTitle: "每首包齊 5 調：",
+        filterAll: "全部 29 首",
+        filterWhite: "白組 WHITE",
+        filterRed: "紅組 RED",
+        unselectedPreview: "未揀選心水曲（請喺上面撳 1 首）",
+        selectedPreview: (code, title) => `已揀心水：${code} · ${title}`,
+        startBtn: "立即抽籤（3 揀 1）",
+        step2Badge: "抽籤完成｜3 揀 1",
+        step2Heading: "撳你最想帶走嗰 1 首樂譜",
+        step2Sub: "另外 2 首會留喺結果頁底做補購入口（分享仲可解鎖額外折扣碼）",
+        backToStep1: "← 返回樂譜牆重揀",
+        backToStep2: "← 返回 3 揀 1",
+        backToStep2Hint: "隨時可以返去睇返另外 2 首",
+        originPick: "你揀嘅心水",
+        originBlind: "盲抽驚喜",
+        bundleDesc: "♪ 5 調完整移調樂譜包",
+        pickThis: "揀呢首 →",
+        spBadge: "★ SP 特別曲",
+        promoLabel: "100% Off 抽中領取碼（Gumroad 結帳用）",
+        copyBtn: "複製碼",
+        votePrompt: "撳下面任一陣營掣 ＝ 自動投票 ＋ 前往 Gumroad 領取",
+        voteWhiteTitle: "白組 WHITE",
+        voteRedTitle: "紅組 RED",
+        voteBtnSub: "投票並前往 Gumroad 領取",
+        voteFootnote: `開票後贏出陣營會收到專屬折扣碼（<strong class="text-ink">KOHAKU26-WHITE</strong> / <strong class="text-ink">KOHAKU26-RED</strong>），每個抽籤結果只會計算 1 次有效投票，但可以隨時再撳掣去 Gumroad 領譜。`,
+        winCodeWhite: "贏組碼：KOHAKU26-WHITE",
+        winCodeRed: "贏組碼：KOHAKU26-RED",
+        otherSongsTitle: "今次另外 2 首遺珠（可單曲／Bundle 補購）",
+        addonBuy: "補購 →",
+        shareUnlockHeading: "分享畀 3 位朋友解鎖折扣碼",
+        shareBtnUnlocked: "已解鎖 KH26-BONUS（再複製分享文案）",
+        shareBtnProgress: (c) => `分享畀朋友（複製文案＋計 1 次｜${c} / 3）`,
+        bonusUnlockedLabel: "🎉 已解鎖遺珠補購折扣碼",
+        redrawBtn: "返回 3 揀 1",
+        shareResultBtn: "複製抽獎結果文案",
+        shareMsg: (code, title) => `我喺《楽譜くじ - 紅白合戦2026》抽中 ${code}《${title}》！快啲一齊嚟抽 5 調樂譜＋投票撐白組／紅組，贏專屬折扣碼！`
+      },
+      en: {
+        headerSubtitle: "Pick 1 + 2 Mystery Draws → Choose 1 of 3 Free 5-Key Sheet Music",
+        step1Dot: "1. Pick Song",
+        step2Dot: "2. Choose 1 of 3",
+        step3Dot: "3. Vote & Claim",
+        white: "WHITE",
+        red: "RED",
+        votesUnit: "votes",
+        liveStatus: "LIVE TALLY",
+        wallHint: `Tap a song to pick · Tap <span class="font-bold text-ink">▶ 10s</span> to play/stop`,
+        legendTitle: "5 Keys included:",
+        filterAll: "All 29",
+        filterWhite: "WHITE Team",
+        filterRed: "RED Team",
+        unselectedPreview: "No song selected (tap 1 above)",
+        selectedPreview: (code, title) => `Selected: ${code} · ${title}`,
+        startBtn: "Draw Now (Pick 1 of 3)",
+        step2Badge: "Draw Complete | Choose 1 of 3",
+        step2Heading: "Pick the 1 Sheet Music to Claim",
+        step2Sub: "The other 2 stay below as add-ons (share to unlock a bonus code)",
+        backToStep1: "← Back to Song Wall",
+        backToStep2: "← Back to 3 Choices",
+        backToStep2Hint: "You can check the other 2 anytime",
+        originPick: "Your Pick",
+        originBlind: "Mystery Draw",
+        bundleDesc: "♪ Full 5-key transposed sheet music",
+        pickThis: "Pick this →",
+        spBadge: "★ SP Special",
+        promoLabel: "100% Off Claim Code (for Gumroad checkout)",
+        copyBtn: "Copy",
+        votePrompt: "Tap either team below = Auto Vote + Go to Gumroad",
+        voteWhiteTitle: "WHITE Team",
+        voteRedTitle: "RED Team",
+        voteBtnSub: "Vote & Claim on Gumroad",
+        voteFootnote: `Winning team receives a special discount code (<strong class="text-ink">KOHAKU26-WHITE</strong> / <strong class="text-ink">KOHAKU26-RED</strong>). 1 vote counted per draw.`,
+        winCodeWhite: "Win code: KOHAKU26-WHITE",
+        winCodeRed: "Win code: KOHAKU26-RED",
+        otherSongsTitle: "Other 2 Songs (Add-on / Bundle)",
+        addonBuy: "Buy →",
+        shareUnlockHeading: "Share with 3 friends to unlock bonus code",
+        shareBtnUnlocked: "Unlocked KH26-BONUS (Copy message again)",
+        shareBtnProgress: (c) => `Share with friend (Copy +1 | ${c} / 3)`,
+        bonusUnlockedLabel: "🎉 Bonus Add-on Code Unlocked",
+        redrawBtn: "Back to 3 Choices",
+        shareResultBtn: "Copy Result Message",
+        shareMsg: (code, title) => `I drew ${code} "${title}" in Sheet Music Lottery: Kohaku 2026! Come claim your score and vote for WHITE or RED team!`
+      },
+      ja: {
+        headerSubtitle: "1曲選択 ＋ ランダム2曲 → 3択から1曲を無料でゲット",
+        step1Dot: "1. 曲を選ぶ",
+        step2Dot: "2. 抽選 3択",
+        step3Dot: "3. 投票・受取",
+        white: "白組",
+        red: "紅組",
+        votesUnit: "票",
+        liveStatus: "リアルタイム票数",
+        wallHint: `タップして選択 · 右下 <span class="font-bold text-ink">▶ 10s</span> で試聴/停止`,
+        legendTitle: "全5調セット：",
+        filterAll: "全29曲",
+        filterWhite: "白組 WHITE",
+        filterRed: "紅組 RED",
+        unselectedPreview: "曲が未選択です（上から1曲選んでください）",
+        selectedPreview: (code, title) => `選択中：${code} · ${title}`,
+        startBtn: "くじを引く（3択）",
+        step2Badge: "抽選完了｜3択",
+        step2Heading: "持ち帰る楽譜を1曲選んでください",
+        step2Sub: "残りの2曲は結果ページ下から追加購入できます（シェアで割引コード解放）",
+        backToStep1: "← 楽譜一覧に戻る",
+        backToStep2: "← 3択に戻る",
+        backToStep2Hint: "いつでも他の2曲を確認できます",
+        originPick: "あなたの選択",
+        originBlind: "ランダム枠",
+        bundleDesc: "♪ 5調移調セット楽譜",
+        pickThis: "これにする →",
+        spBadge: "★ SP 特別曲",
+        promoLabel: "100% Off 受取コード（Gumroad決済用）",
+        copyBtn: "コピー",
+        votePrompt: "チームボタンを押す ＝ 投票 ＋ Gumroad受取へ移動",
+        voteWhiteTitle: "白組 WHITE",
+        voteRedTitle: "紅組 RED",
+        voteBtnSub: "投票してGumroadへ",
+        voteFootnote: `勝利チームに専用割引コード（<strong class="text-ink">KOHAKU26-WHITE</strong> / <strong class="text-ink">KOHAKU26-RED</strong>）を配布します。投票は1回の抽選につき1回まで有効です。`,
+        winCodeWhite: "勝利コード：KOHAKU26-WHITE",
+        winCodeRed: "勝利コード：KOHAKU26-RED",
+        otherSongsTitle: "残りの2曲（単品／バンドル購入可）",
+        addonBuy: "購入 →",
+        shareUnlockHeading: "友達3人にシェアして割引コードを解放",
+        shareBtnUnlocked: "KH26-BONUS 解放済み（もう一度コピー）",
+        shareBtnProgress: (c) => `友達にシェア（コピー＋1回｜${c} / 3）`,
+        bonusUnlockedLabel: "🎉 追加購入用割引コードを解放しました",
+        redrawBtn: "3択に戻る",
+        shareResultBtn: "結果シェア文をコピー",
+        shareMsg: (code, title) => `『楽譜くじ - 紅白合戦2026』で ${code}「${title}」を引きました！一緒に投票して紅組・白組を応援しよう！`
+      }
+    };
+
+    function loadLang() {
+      try {
+        const l = localStorage.getItem(STORAGE_KEY_LANG);
+        if (l && I18N[l]) return l;
+      } catch (e) {}
+      return "zh";
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.zh[key];
+    }
+
+    // ==============================================
+    // 5 Wind Instrument SVG Icons + Key Mappings
+    // Flute (C) · Horn (F) · Trumpet (Bb) · Tuba (low clef) · Saxophone (Eb)
+    // ==============================================
+    const INSTRUMENTS = [
+      {
+        name: "Flute",
+        keyLabel: "C",
+        svg: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="2" y1="12" x2="22" y2="12"/><circle cx="7" cy="12" r="1.2" fill="currentColor"/><circle cx="11" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/><circle cx="19" cy="12" r="1.2" fill="currentColor"/></svg>`
+      },
+      {
+        name: "Horn",
+        keyLabel: "F",
+        svg: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="12" r="5.5"/><circle cx="11" cy="12" r="2"/><path d="M16.5 12H20l2-3v6l-2-3"/></svg>`
+      },
+      {
+        name: "Trumpet",
+        keyLabel: "Bb",
+        svg: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h14l5-4v8l-5-4"/><path d="M7 12v3a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2v-3"/><line x1="10" y1="8.5" x2="10" y2="12"/><line x1="12.5" y1="8.5" x2="12.5" y2="12"/></svg>`
+      },
+      {
+        name: "Tuba",
+        keyLabel: "low clef",
+        svg: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10v5a4 4 0 0 0 8 0V6"/><path d="M14 6c0-2 3-2 4 0l2 3h-6"/><path d="M6 13h4"/></svg>`
+      },
+      {
+        name: "Saxophone",
+        keyLabel: "Eb",
+        svg: `<svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h3l3 11a2.5 2.5 0 0 0 5-.5V12"/><path d="M15 12h4"/><circle cx="10.2" cy="9" r="0.8" fill="currentColor"/><circle cx="11.2" cy="12" r="0.8" fill="currentColor"/></svg>`
+      }
+    ];
+
+    function renderInstrumentLegend() {
+      $("instrumentLegend").innerHTML =
+        `<span class="font-extrabold text-ink">${t("legendTitle")}</span>` +
+        INSTRUMENTS.map((inst) => `
+          <span class="inline-flex items-center gap-1 whitespace-nowrap">
+            <span class="text-coral-dark">${inst.svg}</span>
+            <span>${inst.name} (${inst.keyLabel})</span>
+          </span>
+        `).join(`<span class="text-line">·</span>`);
+    }
+
+    function renderCompactInstrumentIcons(isRed) {
+      const cls = isRed ? "text-white/90" : "text-[#5B4C46]";
+      return `<div class="inline-flex items-center gap-0.5 ${cls}" aria-label="Flute Horn Trumpet Tuba Saxophone">
+        ${INSTRUMENTS.map((inst) => `<span title="${inst.name} (${inst.keyLabel})">${inst.svg}</span>`).join("")}
+      </div>`;
+    }
+
+    function renderLabeledInstrumentChips() {
+      return INSTRUMENTS.map((inst) => `
+        <span class="inline-flex items-center gap-1 text-[10.5px] font-extrabold px-2 py-1 rounded-lg bg-[#FAF3EE] border border-[#EADAD0] text-[#5B4C46]">
+          ${inst.svg}
+          <span>${inst.name}</span>
+          <span class="text-coral-dark">${inst.keyLabel}</span>
+        </span>
+      `).join("");
+    }
+
+    // ==============================================
+    // Exact 29-Song Dataset (KH26-01 to KH26-29)
+    // audioUrl ready for future MP3/M4A 10s clips
+    // ==============================================
+    const SONGS = [
+      { code: "KH26-01", team: "WHITE", is_sp: false, title: "結び", artist: "Ayumu Imazu", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/mgbhr" },
+      { code: "KH26-02", team: "RED", is_sp: false, title: "Get Wild Continual", artist: "TM NETWORK", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/hawgrj" },
+      { code: "KH26-03", team: "RED", is_sp: false, title: "綺羅", artist: "Ado", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/iacicp" },
+      { code: "KH26-04", team: "WHITE", is_sp: false, title: "stay with me", artist: "Ado", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/unibf" },
+      { code: "KH26-05", team: "WHITE", is_sp: false, title: "しまのうた", artist: "ちいかわ", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/kzwwnd" },
+      { code: "KH26-06", team: "RED", is_sp: false, title: "新宝島", artist: "サカナクション", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/nzwckm" },
+      { code: "KH26-07", team: "WHITE", is_sp: false, title: "悲しみがとまらない", artist: "杏里", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/ntbqd" },
+      { code: "KH26-08", team: "RED", is_sp: false, title: "夜の踊り子", artist: "サカナクション", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/gajvlj" },
+      { code: "KH26-09", team: "WHITE", is_sp: false, title: "とくべチュ、して", artist: "=LOVE", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/ndolwe" },
+      { code: "KH26-10", team: "RED", is_sp: true, title: "HOT LIMIT ～大みそか暖冬SP～", artist: "T.M.Revolution", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/oypgy" },
+      { code: "KH26-11", team: "RED", is_sp: false, title: "愛のFIRE", artist: "新浜レオン", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/hkaeo" },
+      { code: "KH26-12", team: "WHITE", is_sp: false, title: "好きish ～いとももウインクチャレンジ～", artist: "AKB48", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/ufclif" },
+      { code: "KH26-13", team: "RED", is_sp: false, title: "しわあわせ", artist: "Vaundy", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/awqxgs" },
+      { code: "KH26-14", team: "WHITE", is_sp: false, title: "きゃりーぱみゅぱみゅ", artist: "きゃりーぱみゅぱみゅ", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/idupfr" },
+      { code: "KH26-15", team: "RED", is_sp: false, title: "運命さがし", artist: "TBD", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/cbvhf" },
+      { code: "KH26-16", team: "WHITE", is_sp: false, title: "かわいいだけじゃだめですか？", artist: "CUTIE STREET", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/scacbg" },
+      { code: "KH26-17", team: "RED", is_sp: false, title: "Brand New", artist: "Mrs. GREEN APPLE", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/bxzwbc" },
+      { code: "KH26-18", team: "WHITE", is_sp: false, title: "私はピアノ", artist: "高田みづえ", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/pwbtnp" },
+      { code: "KH26-19", team: "RED", is_sp: false, title: "タッチ", artist: "岩崎良美", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/sduxwf" },
+      { code: "KH26-20", team: "RED", is_sp: false, title: "READY STEADY GO", artist: "L'Arc-en-Ciel", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/evwkt" },
+      { code: "KH26-21", team: "WHITE", is_sp: false, title: "好きすぎて滅！", artist: "M!LK", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/xihrch" },
+      { code: "KH26-22", team: "RED", is_sp: false, title: "爆裂愛してる", artist: "M!LK", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/llwrru" },
+      { code: "KH26-23", team: "WHITE", is_sp: false, title: "シンクロニシティ", artist: "乃木坂46", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/gafyoh" },
+      { code: "KH26-24", team: "WHITE", is_sp: false, title: "イイじゃん", artist: "M!LK", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/quxmpk" },
+      { code: "KH26-25", team: "RED", is_sp: false, title: "good day", artist: "Mrs. GREEN APPLE", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/cynncn" },
+      { code: "KH26-26", team: "WHITE", is_sp: false, title: "はちゃめちゃわちゃライフ！", artist: "FRUITS ZIPPER", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/ivbplu" },
+      { code: "KH26-27", team: "WHITE", is_sp: false, title: "ラストダンスあなたと", artist: "MISIA", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/wvvson" },
+      { code: "KH26-28", team: "RED", is_sp: false, title: "咲き誇れ", artist: "YOASOBI", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/eajcjw" },
+      { code: "KH26-29", team: "WHITE", is_sp: false, title: "My Revolution", artist: "渡辺美里", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/kfytwm" }
+    ];
+
+    const STORAGE_KEY_VOTES = "kh26_demo_votes_v1";
+    const STORAGE_KEY_SHARES = "kh26_demo_shares_v1";
+    const $ = (id) => document.getElementById(id);
+
+    function loadVotes() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_VOTES);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (typeof parsed.white === "number" && typeof parsed.red === "number") return parsed;
+        }
+      } catch (e) {}
+      return { white: 48, red: 52 };
+    }
+
+    function saveVotes(votes) {
+      try { localStorage.setItem(STORAGE_KEY_VOTES, JSON.stringify(votes)); } catch (e) {}
+    }
+
+    function loadShares() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SHARES);
+        const n = parseInt(raw, 10);
+        if (!Number.isNaN(n) && n >= 0) return Math.min(n, 3);
+      } catch (e) {}
+      return 0;
+    }
+
+    function saveShares(count) {
+      try { localStorage.setItem(STORAGE_KEY_SHARES, String(count)); } catch (e) {}
+    }
+
+    const state = {
+      lang: loadLang(),
+      step: 1,
+      filter: "ALL",
+      userPickCode: null,
+      drawnThree: [],
+      chosenWinner: null,
+      drawId: 1,
+      votedDrawIds: new Set(),
+      votes: loadVotes(),
+      shareCount: loadShares()
+    };
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("opacity-0");
+      t.classList.add("opacity-100");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.remove("opacity-100");
+        t.classList.add("opacity-0");
+      }, 2400);
+    }
+
+    // Clipboard Copy Helper (iFrame-safe)
+    function copyText(text, successMsg) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      } catch (e) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => showToast("請手動複製：" + text));
+        } else {
+          showToast("請手動複製：" + text);
+        }
+      }
+    }
+
+    // ==============================================
+    // 10-Second Audio Preview Engine (Stop anytime)
+    // ==============================================
+    const PREVIEW_MS = 10000;
+    const preview = {
+      playingCode: null,
+      startTime: 0,
+      intervalId: null,
+      timeoutId: null,
+      htmlAudio: null,
+      audioCtx: null,
+      masterGain: null,
+      activeOscillators: [],
+      synthTimers: [],
+      sessionId: 0
+    };
+
+    function stopPreview() {
+      preview.sessionId += 1;
+
+      if (preview.intervalId) clearInterval(preview.intervalId);
+      if (preview.timeoutId) clearTimeout(preview.timeoutId);
+      preview.synthTimers.forEach((t) => clearTimeout(t));
+      preview.synthTimers = [];
+
+      // Stop all active Web Audio oscillators immediately
+      preview.activeOscillators.forEach((osc) => {
+        try {
+          osc.stop();
+          osc.disconnect();
+        } catch (e) {}
+      });
+      preview.activeOscillators = [];
+
+      if (preview.masterGain) {
+        try {
+          preview.masterGain.gain.cancelScheduledValues(0);
+          preview.masterGain.gain.value = 0;
+          preview.masterGain.disconnect();
+        } catch (e) {}
+        preview.masterGain = null;
+      }
+
+      if (preview.htmlAudio) {
+        try {
+          preview.htmlAudio.pause();
+          preview.htmlAudio.currentTime = 0;
+          preview.htmlAudio.src = "";
+        } catch (e) {}
+        preview.htmlAudio = null;
+      }
+
+      if (preview.audioCtx) {
+        const ctxToClose = preview.audioCtx;
+        preview.audioCtx = null;
+        try { ctxToClose.close().catch(() => {}); } catch (e) {}
+      }
+
+      preview.playingCode = null;
+      preview.startTime = 0;
+      preview.intervalId = null;
+      preview.timeoutId = null;
+      updatePreviewUI();
+    }
+
+    function playSynth10s(songIdx, currentSession) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      preview.audioCtx = ctx;
+
+      const master = ctx.createGain();
+      master.gain.value = 0.08;
+      master.connect(ctx.destination);
+      preview.masterGain = master;
+
+      const shift = (songIdx % 7) * 2;
+      const freq = (n) => 261.63 * Math.pow(2, (n + shift) / 12);
+      const melody = [0, 4, 7, 12, 9, 7, 5, 4, 2, 7, 4, 0, 5, 9, 7, 12];
+
+      melody.forEach((note, i) => {
+        const timer = setTimeout(() => {
+          if (preview.sessionId !== currentSession || !preview.audioCtx || !preview.masterGain) return;
+          try {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = songIdx % 2 === 0 ? "triangle" : "sine";
+            osc.frequency.value = freq(note);
+            const now = ctx.currentTime;
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.32, now + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+            osc.connect(gain);
+            gain.connect(master);
+            osc.start(now);
+            osc.stop(now + 0.55);
+            preview.activeOscillators.push(osc);
+            osc.onended = () => {
+              preview.activeOscillators = preview.activeOscillators.filter((item) => item !== osc);
+            };
+          } catch (e) {}
+        }, i * 600);
+        preview.synthTimers.push(timer);
+      });
+    }
+
+    function togglePreview(code) {
+      if (preview.playingCode === code) {
+        stopPreview();
+        return;
+      }
+      stopPreview();
+
+      const idx = SONGS.findIndex((s) => s.code === code);
+      const song = SONGS[idx];
+      if (!song) return;
+
+      const currentSession = preview.sessionId;
+      preview.playingCode = code;
+      preview.startTime = Date.now();
+
+      if (song.audioUrl) {
+        const a = new Audio(song.audioUrl);
+        preview.htmlAudio = a;
+        a.play().catch(() => {
+          if (preview.sessionId !== currentSession) return;
+          showToast("音檔未能播放，改用 10 秒示範音效");
+          playSynth10s(idx, currentSession);
+        });
+      } else {
+        playSynth10s(idx, currentSession);
+      }
+
+      updatePreviewUI();
+      preview.intervalId = setInterval(updatePreviewUI, 100);
+      preview.timeoutId = setTimeout(() => {
+        if (preview.sessionId === currentSession) stopPreview();
+      }, PREVIEW_MS);
+    }
+
+    function updatePreviewUI() {
+      const elapsed = preview.playingCode ? Math.min(Date.now() - preview.startTime, PREVIEW_MS) : 0;
+      const pct = preview.playingCode ? (elapsed / PREVIEW_MS) * 100 : 0;
+      const remainSec = Math.max(0, Math.ceil((PREVIEW_MS - elapsed) / 1000));
+
+      document.querySelectorAll(".preview-btn").forEach((btn) => {
+        const code = btn.getAttribute("data-preview-code");
+        const isPlaying = preview.playingCode === code;
+        btn.innerHTML = isPlaying
+          ? `<span>■</span><span>${remainSec}s</span>`
+          : `<span>▶</span><span>10s</span>`;
+        btn.setAttribute("aria-pressed", isPlaying ? "true" : "false");
+      });
+
+      document.querySelectorAll(".preview-progress-fill").forEach((bar) => {
+        const code = bar.getAttribute("data-progress-code");
+        bar.style.width = preview.playingCode === code ? `${pct}%` : "0%";
+      });
+    }
+
+    function applyLanguage(lang) {
+      state.lang = I18N[lang] ? lang : "zh";
+      try { localStorage.setItem(STORAGE_KEY_LANG, state.lang); } catch (e) {}
+
+      document.querySelectorAll(".lang-btn").forEach((btn) => {
+        const active = btn.getAttribute("data-lang") === state.lang;
+        btn.className = active
+          ? "lang-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full transition-colors bg-ink text-white"
+          : "lang-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full transition-colors text-muted hover:text-ink";
+      });
+
+      $("headerSubtitle").textContent = t("headerSubtitle");
+      $("stepDot1").textContent = t("step1Dot");
+      $("stepDot2").textContent = t("step2Dot");
+      $("stepDot3").textContent = t("step3Dot");
+      $("step1WhiteLabel").textContent = t("white");
+      $("step1RedLabel").textContent = t("red");
+      $("step1WhiteUnit").textContent = t("votesUnit");
+      $("step1RedUnit").textContent = t("votesUnit");
+      $("liveStatusLabel").textContent = t("liveStatus");
+      $("wallHintText").innerHTML = t("wallHint");
+      $("startGashaBtn").textContent = t("startBtn");
+      $("step2Badge").textContent = t("step2Badge");
+      $("step2Heading").textContent = t("step2Heading");
+      $("step2Sub").textContent = t("step2Sub");
+      $("backToStep1Btn").textContent = t("backToStep1");
+      $("backToStep2Btn").textContent = t("backToStep2");
+      $("backToStep2Hint").textContent = t("backToStep2Hint");
+      $("resSpBadge").textContent = t("spBadge");
+      $("promoLabel").textContent = t("promoLabel");
+      $("copyCodeBtn").textContent = t("copyBtn");
+      $("copyBonusBtn").textContent = t("copyBtn");
+      $("votePrompt").textContent = t("votePrompt");
+      $("voteWhiteTitle").textContent = t("voteWhiteTitle");
+      $("voteRedTitle").textContent = t("voteRedTitle");
+      $("voteWhiteSub").textContent = t("voteBtnSub");
+      $("voteRedSub").textContent = t("voteBtnSub");
+      $("voteFootnote").innerHTML = t("voteFootnote");
+      $("resWhiteLabel").textContent = t("white");
+      $("resRedLabel").textContent = t("red");
+      $("resWhiteUnit").textContent = t("votesUnit");
+      $("resRedUnit").textContent = t("votesUnit");
+      $("winCodeWhite").textContent = t("winCodeWhite");
+      $("winCodeRed").textContent = t("winCodeRed");
+      $("otherSongsTitle").textContent = t("otherSongsTitle");
+      $("shareUnlockHeading").textContent = t("shareUnlockHeading");
+      $("bonusUnlockedLabel").textContent = t("bonusUnlockedLabel");
+      $("redrawBtn").textContent = t("redrawBtn");
+      $("shareBtn").textContent = t("shareResultBtn");
+
+      renderInstrumentLegend();
+      renderCatalog();
+      updateStartButton();
+      if (state.drawnThree.length) renderDrawnCards();
+      if (state.chosenWinner) renderResultPage();
+      renderVotesBar();
+      renderShareUnlock();
+    }
+
+    function renderFilters() {
+      const filters = [
+        { key: "ALL", label: t("filterAll") },
+        { key: "WHITE", label: t("filterWhite") },
+        { key: "RED", label: t("filterRed") }
+      ];
+      $("filterPills").innerHTML = filters.map((f) => {
+        const active = state.filter === f.key;
+        const cls = active
+          ? "bg-ink text-white border-ink shadow-sm"
+          : "bg-paper text-muted border-line hover:text-ink";
+        return `<button type="button" data-filter="${f.key}" class="filter-pill text-xs font-extrabold px-3 py-1.5 rounded-full border transition-colors ${cls}">${f.label}</button>`;
+      }).join("");
+
+      document.querySelectorAll(".filter-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.getAttribute("data-filter");
+          renderCatalog();
+        });
+      });
+    }
+
+    function updateStartButton() {
+      const btn = $("startGashaBtn");
+      const previewEl = $("selectedPreview");
+      if (!state.userPickCode) {
+        btn.disabled = true;
+        previewEl.textContent = t("unselectedPreview");
+        return;
+      }
+      const song = SONGS.find((s) => s.code === state.userPickCode);
+      btn.disabled = false;
+      previewEl.textContent = t("selectedPreview")(song.code, song.title);
+    }
+
+    function renderCatalog() {
+      renderFilters();
+      const filtered = state.filter === "ALL"
+        ? SONGS
+        : SONGS.filter((s) => s.team === state.filter);
+
+      $("songCatalog").innerHTML = filtered.map((s, idx) => {
+        const selected = state.userPickCode === s.code;
+        const isRed = s.team === "RED";
+        const teamClass = isRed ? "cd-tile-red" : "cd-tile-white";
+        const spClass = s.is_sp && !selected ? "cd-tile-sp" : "";
+        const selectedClass = selected
+          ? "ring-[3px] ring-coral ring-offset-2 ring-offset-cream shadow-lg z-10"
+          : "hover:shadow-md";
+
+        const codeClass = isRed ? "bg-white/20 text-white" : "bg-[#F3EAE3] text-[#5B4C46]";
+        const keyBadgeClass = isRed ? "bg-white/20 text-white" : "bg-[#FAF3EE] text-[#5B4C46] border border-[#DFD2C7]";
+        const previewBtnClass = isRed
+          ? "bg-white/20 hover:bg-white/30 text-white border border-white/30"
+          : "bg-[#FAF3EE] hover:bg-[#EFE6DC] text-[#5B4C46] border border-[#DFD2C7]";
+        const artistClass = isRed ? "text-white/85" : "text-muted";
+        const clefChar = idx % 2 === 0 ? "𝄞" : "𝄢";
+
+        return `
+          <div role="button" tabindex="0" data-code="${s.code}" class="song-row cd-tile cursor-pointer select-none text-left p-2.5 flex flex-col justify-between ${teamClass} ${spClass} ${selectedClass}">
+            <div class="dog-ear"></div>
+            <div class="sheet-staff"></div>
+            <div class="sheet-clef" aria-hidden="true">${clefChar}</div>
+
+            ${selected ? `<div class="absolute top-1.5 right-3.5 w-4 h-4 rounded-full bg-coral text-white text-[10px] font-black flex items-center justify-center shadow z-20">✓</div>` : ""}
+
+            <!-- Top Row -->
+            <div class="relative z-10 flex items-center justify-between gap-1 pr-4">
+              <span class="text-[9.5px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-md ${codeClass}">${s.code}</span>
+              ${s.is_sp ? `<span class="text-[8.5px] font-black px-1.5 py-[1px] rounded-full bg-gold text-[#3D2A00]">★SP</span>` : `<span class="text-[10px] opacity-85 font-bold" aria-hidden="true">${idx % 2 === 0 ? "♪" : "♫"}</span>`}
+            </div>
+
+            <!-- Middle: Large Readable Title & Artist -->
+            <div class="relative z-10 my-auto py-1">
+              <div class="text-[13px] sm:text-[15px] font-black leading-tight line-clamp-2">${s.title}</div>
+              <div class="text-[10px] sm:text-[11px] font-medium truncate mt-0.5 ${artistClass}">${s.artist}</div>
+            </div>
+
+            <!-- Bottom Row: Bb · Eb · F · C · low clef + 10s Preview / Stop -->
+            <div class="relative z-10 flex items-end justify-between gap-1">
+              <div class="flex flex-col items-start gap-0.5 min-w-0">
+                ${s.is_sp ? `<span class="text-[8px] font-black px-1.5 py-[1px] rounded-full bg-gold text-[#3D2A00]">★SP</span>` : ""}
+                <span class="text-[7.5px] sm:text-[8.5px] leading-tight font-extrabold px-1.5 py-[2px] rounded-md ${keyBadgeClass}">Bb · Eb · F · C · low clef</span>
+              </div>
+              <button type="button" data-preview-code="${s.code}" class="preview-btn shrink-0 flex items-center gap-0.5 text-[8.5px] sm:text-[9px] font-extrabold px-1.5 py-[2px] rounded-full transition-colors ${previewBtnClass}" aria-label="試聽 10 秒 ${s.title}">
+                <span>▶</span><span>10s</span>
+              </button>
+            </div>
+
+            <!-- Live 10s Countdown Bar -->
+            <div class="preview-progress-track">
+              <div class="preview-progress-fill" data-progress-code="${s.code}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".song-row").forEach((row) => {
+        row.addEventListener("click", () => {
+          state.userPickCode = row.getAttribute("data-code");
+          renderCatalog();
+          updateStartButton();
+        });
+        row.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            state.userPickCode = row.getAttribute("data-code");
+            renderCatalog();
+            updateStartButton();
+          }
+        });
+      });
+
+      document.querySelectorAll("#songCatalog .preview-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          togglePreview(btn.getAttribute("data-preview-code"));
+        });
+      });
+
+      updatePreviewUI();
+    }
+
+    // ==============================================
+    // STEP 2: Go STRAIGHT to 3-Choice (No Animation)
+    // ==============================================
+    function teamBadgeHTML(team) {
+      const isRed = team === "RED";
+      const label = isRed ? t("red") : t("white");
+      const cls = isRed
+        ? "bg-redteam text-white"
+        : "bg-[#EFE6DC] text-ink border border-[#DFD2C7]";
+      return `<span class="text-[10.5px] font-extrabold px-2 py-0.5 rounded-full ${cls}">${label}</span>`;
+    }
+
+    function setStep(stepNum) {
+      stopPreview();
+      state.step = stepNum;
+      $("step1Section").classList.toggle("hidden", stepNum !== 1);
+      $("step2Section").classList.toggle("hidden", stepNum !== 2);
+      $("step3Section").classList.toggle("hidden", stepNum !== 3);
+
+      [1, 2, 3].forEach((n) => {
+        const dot = $(`stepDot${n}`);
+        if (!dot) return;
+        dot.className = n === stepNum
+          ? "text-[11px] font-bold px-3 py-1 rounded-full bg-ink text-white transition-colors"
+          : "text-[11px] font-bold px-3 py-1 rounded-full bg-[#EFE4DC] text-muted transition-colors";
+      });
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startGashaDraw() {
+      if (!state.userPickCode) return;
+      const picked = SONGS.find((s) => s.code === state.userPickCode);
+      const remaining = SONGS.filter((s) => s.code !== state.userPickCode);
+      const shuffled = [...remaining].sort(() => Math.random() - 0.5);
+
+      state.drawId += 1;
+      state.drawnThree = [picked, shuffled[0], shuffled[1]];
+
+      renderDrawnCards();
+      setStep(2);
+    }
+
+    function renderDrawnCards() {
+      $("drawnCardsContainer").innerHTML = state.drawnThree.map((s, idx) => {
+        const originBadge = idx === 0
+          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-coral text-white">${t("originPick")}</span>`
+          : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#EFE4DC] text-[#5B4C46]">${t("originBlind")}</span>`;
+
+        const borderClass = s.is_sp
+          ? "border-gold bg-gradient-to-b from-gold-soft to-white"
+          : "border-line bg-paper";
+
+        return `
+          <div role="button" tabindex="0" data-code="${s.code}" class="pick-prize-btn reveal-fade relative overflow-hidden cursor-pointer w-full text-left rounded-[20px] border-2 p-4 shadow-soft ${borderClass}">
+            <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-[#F6ECE6] text-ink">${s.code}</span>
+                ${teamBadgeHTML(s.team)}
+                ${originBadge}
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${s.is_sp ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-gold text-[#3D2A00]">★ SP</span>` : ""}
+                <button type="button" data-preview-code="${s.code}" class="preview-btn flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#FAF3EE] hover:bg-[#EFE6DC] text-[#5B4C46] border border-[#DFD2C7] transition-colors" aria-label="試聽 10 秒 ${s.title}">
+                  <span>▶</span><span>10s</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="text-xl sm:text-2xl font-black text-ink leading-snug">${s.title}</div>
+            <div class="text-xs sm:text-sm text-muted mb-2.5">${s.artist}</div>
+
+            <div class="mb-2.5">
+              <div class="text-[10.5px] font-bold text-muted mb-1">suitable for</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${renderLabeledInstrumentChips()}
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-line">
+              <span class="text-[11px] font-semibold text-muted">${t("bundleDesc")}</span>
+              <span class="text-xs font-extrabold text-coral-dark">${t("pickThis")}</span>
+            </div>
+
+            <div class="preview-progress-track">
+              <div class="preview-progress-fill" data-progress-code="${s.code}"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".pick-prize-btn").forEach((card) => {
+        card.addEventListener("click", () => {
+          stopPreview();
+          const code = card.getAttribute("data-code");
+          state.chosenWinner = state.drawnThree.find((s) => s.code === code);
+          renderResultPage();
+          setStep(3);
+        });
+      });
+
+      document.querySelectorAll("#drawnCardsContainer .preview-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          togglePreview(btn.getAttribute("data-preview-code"));
+        });
+      });
+
+      updatePreviewUI();
+    }
+
+    // ==============================================
+    // STEP 3: Render Result Page, Votes & Share 3/3
+    // ==============================================
+    function renderVotesBar() {
+      const total = state.votes.white + state.votes.red;
+      const whitePct = total > 0 ? Math.round((state.votes.white / total) * 100) : 50;
+      const redPct = 100 - whitePct;
+
+      // Step 3 bar
+      $("whiteCount").textContent = state.votes.white;
+      $("redCount").textContent = state.votes.red;
+      $("whitePct").textContent = `${whitePct}%`;
+      $("redPct").textContent = `${redPct}%`;
+      $("whiteBar").style.width = `${whitePct}%`;
+      $("redBar").style.width = `${redPct}%`;
+
+      // Step 1 bar (Landing page)
+      if ($("step1WhiteCount")) {
+        $("step1WhiteCount").textContent = state.votes.white;
+        $("step1RedCount").textContent = state.votes.red;
+        $("step1WhitePct").textContent = `${whitePct}%`;
+        $("step1RedPct").textContent = `${redPct}%`;
+        $("step1WhiteBar").style.width = `${whitePct}%`;
+        $("step1RedBar").style.width = `${redPct}%`;
+      }
+    }
+
+    function renderShareUnlock() {
+      const count = Math.min(state.shareCount || 0, 3);
+      const pct = Math.round((count / 3) * 100);
+      if ($("shareProgressText")) $("shareProgressText").textContent = `${count} / 3`;
+      if ($("shareProgressBar")) $("shareProgressBar").style.width = `${pct}%`;
+      if ($("bonusCodeBox")) $("bonusCodeBox").classList.toggle("hidden", count < 3);
+      if ($("shareUnlockBtn")) {
+        $("shareUnlockBtn").textContent = count >= 3
+          ? t("shareBtnUnlocked")
+          : t("shareBtnProgress")(count);
+      }
+    }
+
+    function renderResultPage() {
+      const w = state.chosenWinner;
+      if (!w) return;
+
+      const promoCode = `${w.code}FREE`;
+      $("resCode").textContent = w.code;
+      $("resTitle").textContent = w.title;
+      $("resArtist").textContent = w.artist;
+      $("resPromoCode").textContent = promoCode;
+      $("resTeamBadge").outerHTML = teamBadgeHTML(w.team).replace("<span ", '<span id="resTeamBadge" ');
+      $("resInstruments").innerHTML = renderLabeledInstrumentChips();
+
+      const card = $("resultCard");
+      const spBadge = $("resSpBadge");
+      if (w.is_sp) {
+        card.className = "bg-gradient-to-b from-gold-soft to-white border-2 border-gold rounded-[22px] p-5 shadow-soft";
+        spBadge.classList.remove("hidden");
+      } else {
+        card.className = "bg-paper border-2 border-coral rounded-[22px] p-5 shadow-soft";
+        spBadge.classList.add("hidden");
+      }
+
+      const others = state.drawnThree.filter((s) => s.code !== w.code);
+      $("otherSongsList").innerHTML = others.map((s) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#FAF5F0] border border-line">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold text-ink truncate">${s.code} · ${s.title}</div>
+            <div class="text-[10.5px] text-muted truncate">${s.artist}（suitable for C・F・Bb・low clef・Eb）</div>
+          </div>
+          <a href="${s.gumroad_url}" target="_blank" rel="noopener" class="shrink-0 text-[11px] font-extrabold text-ink bg-white border border-[#D9CFC7] px-2.5 py-1.5 rounded-lg hover:bg-[#FAF3EE] transition-colors">
+            ${t("addonBuy")}
+          </a>
+        </div>
+      `).join("");
+
+      renderVotesBar();
+      renderShareUnlock();
+    }
+
+    function handleVote(team) {
+      const w = state.chosenWinner;
+      if (!w) return;
+
+      const label = team === "WHITE" ? "白組 WHITE" : "紅組 RED";
+      if (!state.votedDrawIds.has(state.drawId)) {
+        if (team === "WHITE") state.votes.white += 1;
+        if (team === "RED") state.votes.red += 1;
+        state.votedDrawIds.add(state.drawId);
+        saveVotes(state.votes);
+        renderVotesBar();
+        showToast(`已投 ${label} 1 票！正在前往 ${w.code} Gumroad 領取頁…`);
+      } else {
+        showToast(`你今次抽籤已經投過票啦！正在前往 ${w.code} Gumroad 領取頁…`);
+      }
+
+      // Open the actual Gumroad product link in a new tab
+      if (w.gumroad_url) {
+        window.open(w.gumroad_url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    // Event Bindings
+    const bannerPickBtn = $("bannerPickBtn");
+    const bannerFileInput = $("bannerFileInput");
+    const heroBannerImg = $("heroBannerImg");
+    if (bannerPickBtn && bannerFileInput && heroBannerImg) {
+      bannerPickBtn.addEventListener("click", () => bannerFileInput.click());
+      bannerFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        heroBannerImg.src = url;
+        heroBannerImg.style.opacity = "1";
+        bannerPickBtn.textContent = "更換 Banner 圖";
+        showToast(`已載入 Banner：${file.name}`);
+      });
+    }
+
+    // Preview Helper: Load local title logo image (gasha title 001 .png)
+    const titlePickBtn = $("titlePickBtn");
+    const titleFileInput = $("titleFileInput");
+    const heroTitleImg = $("heroTitleImg");
+    const titleFallback = $("titleFallback");
+    if (titlePickBtn && titleFileInput && heroTitleImg) {
+      titlePickBtn.addEventListener("click", () => titleFileInput.click());
+      titleFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        heroTitleImg.src = url;
+        heroTitleImg.classList.remove("hidden");
+        if (titleFallback) titleFallback.classList.add("hidden");
+        titlePickBtn.textContent = "更換標題圖";
+        showToast(`已載入標題圖：${file.name}`);
+      });
+    }
+
+    $("startGashaBtn").addEventListener("click", startGashaDraw);
+    $("backToStep1Btn").addEventListener("click", () => setStep(1));
+    $("backToStep2Btn").addEventListener("click", () => setStep(2));
+    $("copyCodeBtn").addEventListener("click", () => {
+      const code = state.chosenWinner ? `${state.chosenWinner.code}FREE` : "KH26FREE";
+      copyText(code, state.lang === "en" ? `Copied code: ${code}` : state.lang === "ja" ? `コードをコピーしました：${code}` : `已複製領取碼：${code}`);
+    });
+    $("copyBonusBtn").addEventListener("click", () => copyText("KH26-BONUS", "已複製額外折扣碼：KH26-BONUS"));
+    $("voteWhiteBtn").addEventListener("click", () => handleVote("WHITE"));
+    $("voteRedBtn").addEventListener("click", () => handleVote("RED"));
+    $("redrawBtn").addEventListener("click", () => setStep(2));
+
+    $("shareBtn").addEventListener("click", () => {
+      const w = state.chosenWinner;
+      const msg = t("shareMsg")(w ? w.code : "KH26", w ? w.title : "樂譜");
+      copyText(msg, state.lang === "en" ? "Result message copied!" : state.lang === "ja" ? "結果シェア文をコピーしました！" : "已複製抽獎結果文案，可以貼去 Threads / IG！");
+    });
+
+    $("shareUnlockBtn").addEventListener("click", () => {
+      const w = state.chosenWinner;
+      const msg = t("shareMsg")(w ? w.code : "KH26", w ? w.title : "樂譜");
+      if (state.shareCount < 3) {
+        state.shareCount += 1;
+        saveShares(state.shareCount);
+        renderShareUnlock();
+        const toastMsg = state.shareCount >= 3
+          ? (state.lang === "en" ? "Copied! 🎉 Unlocked KH26-BONUS!" : state.lang === "ja" ? "コピー完了！🎉 KH26-BONUS 解放！" : "已複製分享文案！🎉 恭喜你解鎖 KH26-BONUS！")
+          : (state.lang === "en" ? `Copied! (${state.shareCount} / 3)` : state.lang === "ja" ? `コピー完了！（${state.shareCount} / 3）` : `已複製分享文案！（進度 ${state.shareCount} / 3）`);
+        copyText(msg, toastMsg);
+      } else {
+        copyText(msg, state.lang === "en" ? "Copied! (KH26-BONUS unlocked)" : state.lang === "ja" ? "コピー完了！（KH26-BONUS 解放済み）" : "已複製分享文案！（折扣碼 KH26-BONUS 已解鎖）");
+      }
+    });
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => applyLanguage(btn.getAttribute("data-lang")));
+    });
+
+    // Init App
+    applyLanguage(state.lang);
+  </script>
+</body>
+</html>
