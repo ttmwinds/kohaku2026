@@ -216,22 +216,11 @@
   <div class="hero-banner">
     <img
       id="heroBannerImg"
-      src="https://drive.google.com/thumbnail?id=1ccBdCAiiQU8sNLZTxMm9EkyY4952ZDEf&sz=w1600"
+      src="banner.jpg"
       alt="楽譜くじ - 紅白合戦2026 Banner"
-      referrerpolicy="no-referrer"
-      onerror="this.style.opacity='0'; document.getElementById('bannerPickBtn').classList.remove('hidden');"
+      onerror="this.style.opacity='0';"
     />
     <div class="hero-banner-fade"></div>
-
-    <!-- Preview Helper: Pick local banner image directly inside Preview -->
-    <button
-      id="bannerPickBtn"
-      type="button"
-      class="hidden absolute top-3 left-3 z-20 bg-white/90 hover:bg-white text-ink text-[11px] font-extrabold px-3 py-1.5 rounded-full shadow border border-line backdrop-blur transition-colors"
-    >
-      載入 Banner 圖預覽
-    </button>
-    <input id="bannerFileInput" type="file" accept="image/*" class="hidden" />
 
     <!-- Top Language Switcher (Pinned to Banner Top-Right so it doesn't shift with the title) -->
     <div class="absolute top-3 right-3 z-20">
@@ -249,11 +238,10 @@
       <div class="flex flex-col items-center justify-center">
         <img
           id="heroTitleImg"
-          src="https://drive.google.com/thumbnail?id=1s9YvqeViYj-QGq09Ne-p19yEc0dz43LV&sz=w1600"
+          src="title.png"
           alt="楽譜くじ 紅白合戦 2026"
-          referrerpolicy="no-referrer"
           class="w-full max-w-[440px] sm:max-w-[640px] h-auto mx-auto drop-shadow-md"
-          onerror="this.classList.add('hidden'); document.getElementById('titleFallback').classList.remove('hidden'); document.getElementById('titlePickBtn').classList.remove('hidden');"
+          onerror="this.classList.add('hidden'); document.getElementById('titleFallback').classList.remove('hidden');"
         />
         <!-- Fallback text if image fails to load -->
         <div id="titleFallback" class="hidden">
@@ -264,14 +252,6 @@
           </div>
           <h1 class="text-2xl sm:text-4xl font-black text-ink tracking-tight">楽譜くじ 互動抽籤 Demo</h1>
         </div>
-        <button
-          id="titlePickBtn"
-          type="button"
-          class="hidden mt-2 bg-white/90 hover:bg-white text-ink text-[11px] font-extrabold px-3 py-1 rounded-full shadow border border-line transition-colors"
-        >
-          載入標題圖預覽
-        </button>
-        <input id="titleFileInput" type="file" accept="image/*" class="hidden" />
       </div>
       <p id="headerSubtitle" class="text-xs sm:text-sm text-muted mt-1.5">1 揀心水 ＋ 2 盲抽 → 3 揀 1 領取免費樂譜</p>
 
@@ -1424,41 +1404,6 @@
     }
 
     // Event Bindings
-    const bannerPickBtn = $("bannerPickBtn");
-    const bannerFileInput = $("bannerFileInput");
-    const heroBannerImg = $("heroBannerImg");
-    if (bannerPickBtn && bannerFileInput && heroBannerImg) {
-      bannerPickBtn.addEventListener("click", () => bannerFileInput.click());
-      bannerFileInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const url = URL.createObjectURL(file);
-        heroBannerImg.src = url;
-        heroBannerImg.style.opacity = "1";
-        bannerPickBtn.textContent = "更換 Banner 圖";
-        showToast(`已載入 Banner：${file.name}`);
-      });
-    }
-
-    // Preview Helper: Load local title logo image (gasha title 001 .png)
-    const titlePickBtn = $("titlePickBtn");
-    const titleFileInput = $("titleFileInput");
-    const heroTitleImg = $("heroTitleImg");
-    const titleFallback = $("titleFallback");
-    if (titlePickBtn && titleFileInput && heroTitleImg) {
-      titlePickBtn.addEventListener("click", () => titleFileInput.click());
-      titleFileInput.addEventListener("change", (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const url = URL.createObjectURL(file);
-        heroTitleImg.src = url;
-        heroTitleImg.classList.remove("hidden");
-        if (titleFallback) titleFallback.classList.add("hidden");
-        titlePickBtn.textContent = "更換標題圖";
-        showToast(`已載入標題圖：${file.name}`);
-      });
-    }
-
     $("startGashaBtn").addEventListener("click", startGashaDraw);
     $("backToStep1Btn").addEventListener("click", () => setStep(1));
     $("backToStep2Btn").addEventListener("click", () => setStep(2));
