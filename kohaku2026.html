@@ -367,11 +367,18 @@
         <p id="resArtist" class="text-sm font-medium text-muted mb-3"></p>
 
         <!-- suitable for + 5 Wind Instrument SVG Icons WITH Key Text Labels -->
-        <div class="mb-4">
+        <div class="mb-3">
           <div class="text-[11px] font-bold text-muted mb-1.5">suitable for</div>
           <div id="resInstruments" class="flex flex-wrap gap-1.5">
             <!-- Rendered by JS -->
           </div>
+        </div>
+
+        <!-- 4-Measure C-Key Preview PDF Button -->
+        <div class="mb-4">
+          <a id="resPdfBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 bg-[#FAF3EE] hover:bg-[#EFE6DC] text-ink border border-[#DFD2C7] text-xs font-extrabold py-2.5 rounded-xl transition-colors">
+            📄 預覽 4 小節樂譜（C 調 PDF）
+          </a>
         </div>
 
         <!-- Promo Code Box -->
@@ -544,6 +551,8 @@
         originBlind: "盲抽驚喜",
         bundleDesc: "♪ 5 調完整移調樂譜包",
         pickThis: "揀呢首 →",
+        previewPdfBtn: "📄 預覽 4 小節樂譜（C 調 PDF）",
+        previewPdfShort: "📄 預覽 PDF",
         spBadge: "★ SP 特別曲",
         promoLabel: "100% Off 抽中領取碼（Gumroad 結帳用）",
         copyBtn: "複製碼",
@@ -591,6 +600,8 @@
         originBlind: "Mystery Draw",
         bundleDesc: "♪ Full 5-key transposed sheet music",
         pickThis: "Pick this →",
+        previewPdfBtn: "📄 Preview 4-Measure Score (C-Key PDF)",
+        previewPdfShort: "📄 PDF",
         spBadge: "★ SP Special",
         promoLabel: "100% Off Claim Code (for Gumroad checkout)",
         copyBtn: "Copy",
@@ -638,6 +649,8 @@
         originBlind: "ランダム枠",
         bundleDesc: "♪ 5調移調セット楽譜",
         pickThis: "これにする →",
+        previewPdfBtn: "📄 4小節楽譜をプレビュー（C調 PDF）",
+        previewPdfShort: "📄 PDF",
         spBadge: "★ SP 特別曲",
         promoLabel: "100% Off 受取コード（Gumroad決済用）",
         copyBtn: "コピー",
@@ -734,38 +747,39 @@
 
     // ==============================================
     // Exact 29-Song Dataset (KH26-01 to KH26-29)
-    // audioUrl ready for future MP3/M4A 10s clips
+    // Audio: audio/KH26-XX.mp3
+    // Preview Image: pdf/KH26-XX-chorus-C.png
     // ==============================================
     const SONGS = [
-      { code: "KH26-01", team: "WHITE", is_sp: false, title: "結び", artist: "Ayumu Imazu", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/mgbhr" },
-      { code: "KH26-02", team: "RED", is_sp: false, title: "Get Wild Continual", artist: "TM NETWORK", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/hawgrj" },
-      { code: "KH26-03", team: "RED", is_sp: false, title: "綺羅", artist: "Ado", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/iacicp" },
-      { code: "KH26-04", team: "WHITE", is_sp: false, title: "stay with me", artist: "Ado", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/unibf" },
-      { code: "KH26-05", team: "WHITE", is_sp: false, title: "しまのうた", artist: "ちいかわ", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/kzwwnd" },
-      { code: "KH26-06", team: "RED", is_sp: false, title: "新宝島", artist: "サカナクション", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/nzwckm" },
-      { code: "KH26-07", team: "WHITE", is_sp: false, title: "悲しみがとまらない", artist: "杏里", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/ntbqd" },
-      { code: "KH26-08", team: "RED", is_sp: false, title: "夜の踊り子", artist: "サカナクション", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/gajvlj" },
-      { code: "KH26-09", team: "WHITE", is_sp: false, title: "とくべチュ、して", artist: "=LOVE", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/ndolwe" },
-      { code: "KH26-10", team: "RED", is_sp: true, title: "HOT LIMIT ～大みそか暖冬SP～", artist: "T.M.Revolution", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/oypgy" },
-      { code: "KH26-11", team: "RED", is_sp: false, title: "愛のFIRE", artist: "新浜レオン", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/hkaeo" },
-      { code: "KH26-12", team: "WHITE", is_sp: false, title: "好きish ～いとももウインクチャレンジ～", artist: "AKB48", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/ufclif" },
-      { code: "KH26-13", team: "RED", is_sp: false, title: "しわあわせ", artist: "Vaundy", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/awqxgs" },
-      { code: "KH26-14", team: "WHITE", is_sp: false, title: "きゃりーぱみゅぱみゅ", artist: "きゃりーぱみゅぱみゅ", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/idupfr" },
-      { code: "KH26-15", team: "RED", is_sp: false, title: "運命さがし", artist: "TBD", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/cbvhf" },
-      { code: "KH26-16", team: "WHITE", is_sp: false, title: "かわいいだけじゃだめですか？", artist: "CUTIE STREET", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/scacbg" },
-      { code: "KH26-17", team: "RED", is_sp: false, title: "Brand New", artist: "Mrs. GREEN APPLE", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/bxzwbc" },
-      { code: "KH26-18", team: "WHITE", is_sp: false, title: "私はピアノ", artist: "高田みづえ", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/pwbtnp" },
-      { code: "KH26-19", team: "RED", is_sp: false, title: "タッチ", artist: "岩崎良美", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/sduxwf" },
-      { code: "KH26-20", team: "RED", is_sp: false, title: "READY STEADY GO", artist: "L'Arc-en-Ciel", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/evwkt" },
-      { code: "KH26-21", team: "WHITE", is_sp: false, title: "好きすぎて滅！", artist: "M!LK", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/xihrch" },
-      { code: "KH26-22", team: "RED", is_sp: false, title: "爆裂愛してる", artist: "M!LK", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/llwrru" },
-      { code: "KH26-23", team: "WHITE", is_sp: false, title: "シンクロニシティ", artist: "乃木坂46", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/gafyoh" },
-      { code: "KH26-24", team: "WHITE", is_sp: false, title: "イイじゃん", artist: "M!LK", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/quxmpk" },
-      { code: "KH26-25", team: "RED", is_sp: false, title: "good day", artist: "Mrs. GREEN APPLE", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/cynncn" },
-      { code: "KH26-26", team: "WHITE", is_sp: false, title: "はちゃめちゃわちゃライフ！", artist: "FRUITS ZIPPER", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/ivbplu" },
-      { code: "KH26-27", team: "WHITE", is_sp: false, title: "ラストダンスあなたと", artist: "MISIA", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/wvvson" },
-      { code: "KH26-28", team: "RED", is_sp: false, title: "咲き誇れ", artist: "YOASOBI", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/eajcjw" },
-      { code: "KH26-29", team: "WHITE", is_sp: false, title: "My Revolution", artist: "渡辺美里", audioUrl: "", gumroad_url: "https://ttmwinds.gumroad.com/l/kfytwm" }
+      { code: "KH26-01", team: "WHITE", is_sp: false, title: "結び", artist: "Ayumu Imazu", audioUrl: "audio/KH26-01.mp3", pdfUrl: "pdf/KH26-01-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/mgbhr" },
+      { code: "KH26-02", team: "RED", is_sp: false, title: "Get Wild Continual", artist: "TM NETWORK", audioUrl: "audio/KH26-02.mp3", pdfUrl: "pdf/KH26-02-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/hawgrj" },
+      { code: "KH26-03", team: "RED", is_sp: false, title: "綺羅", artist: "Ado", audioUrl: "audio/KH26-03.mp3", pdfUrl: "pdf/KH26-03-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/iacicp" },
+      { code: "KH26-04", team: "WHITE", is_sp: false, title: "stay with me", artist: "Ado", audioUrl: "audio/KH26-04.mp3", pdfUrl: "pdf/KH26-04-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/unibf" },
+      { code: "KH26-05", team: "WHITE", is_sp: false, title: "しまのうた", artist: "ちいかわ", audioUrl: "audio/KH26-05.mp3", pdfUrl: "pdf/KH26-05-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/kzwwnd" },
+      { code: "KH26-06", team: "RED", is_sp: false, title: "新宝島", artist: "サカナクション", audioUrl: "audio/KH26-06.mp3", pdfUrl: "pdf/KH26-06-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/nzwckm" },
+      { code: "KH26-07", team: "WHITE", is_sp: false, title: "悲しみがとまらない", artist: "杏里", audioUrl: "audio/KH26-07.mp3", pdfUrl: "pdf/KH26-07-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/ntbqd" },
+      { code: "KH26-08", team: "RED", is_sp: false, title: "夜の踊り子", artist: "サカナクション", audioUrl: "audio/KH26-08.mp3", pdfUrl: "pdf/KH26-08-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/gajvlj" },
+      { code: "KH26-09", team: "WHITE", is_sp: false, title: "とくべチュ、して", artist: "=LOVE", audioUrl: "audio/KH26-09.mp3", pdfUrl: "pdf/KH26-09-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/ndolwe" },
+      { code: "KH26-10", team: "RED", is_sp: true, title: "HOT LIMIT ～大みそか暖冬SP～", artist: "T.M.Revolution", audioUrl: "audio/KH26-10.mp3", pdfUrl: "pdf/KH26-10-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/oypgy" },
+      { code: "KH26-11", team: "RED", is_sp: false, title: "愛のFIRE", artist: "新浜レオン", audioUrl: "audio/KH26-11.mp3", pdfUrl: "pdf/KH26-11-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/hkaeo" },
+      { code: "KH26-12", team: "WHITE", is_sp: false, title: "好きish ～いとももウインクチャレンジ～", artist: "AKB48", audioUrl: "audio/KH26-12.mp3", pdfUrl: "pdf/KH26-12-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/ufclif" },
+      { code: "KH26-13", team: "RED", is_sp: false, title: "しわあわせ", artist: "Vaundy", audioUrl: "audio/KH26-13.mp3", pdfUrl: "pdf/KH26-13-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/awqxgs" },
+      { code: "KH26-14", team: "WHITE", is_sp: false, title: "きゃりーぱみゅぱみゅ", artist: "きゃりーぱみゅぱみゅ", audioUrl: "audio/KH26-14.mp3", pdfUrl: "pdf/KH26-14-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/idupfr" },
+      { code: "KH26-15", team: "RED", is_sp: false, title: "運命さがし", artist: "TBD", audioUrl: "audio/KH26-15.mp3", pdfUrl: "pdf/KH26-15-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/cbvhf" },
+      { code: "KH26-16", team: "WHITE", is_sp: false, title: "かわいいだけじゃだめですか？", artist: "CUTIE STREET", audioUrl: "audio/KH26-16.mp3", pdfUrl: "pdf/KH26-16-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/scacbg" },
+      { code: "KH26-17", team: "RED", is_sp: false, title: "Brand New", artist: "Mrs. GREEN APPLE", audioUrl: "audio/KH26-17.mp3", pdfUrl: "pdf/KH26-17-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/bxzwbc" },
+      { code: "KH26-18", team: "WHITE", is_sp: false, title: "私はピアノ", artist: "高田みづえ", audioUrl: "audio/KH26-18.mp3", pdfUrl: "pdf/KH26-18-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/pwbtnp" },
+      { code: "KH26-19", team: "RED", is_sp: false, title: "タッチ", artist: "岩崎良美", audioUrl: "audio/KH26-19.mp3", pdfUrl: "pdf/KH26-19-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/sduxwf" },
+      { code: "KH26-20", team: "RED", is_sp: false, title: "READY STEADY GO", artist: "L'Arc-en-Ciel", audioUrl: "audio/KH26-20.mp3", pdfUrl: "pdf/KH26-20-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/evwkt" },
+      { code: "KH26-21", team: "WHITE", is_sp: false, title: "好きすぎて滅！", artist: "M!LK", audioUrl: "audio/KH26-21.mp3", pdfUrl: "pdf/KH26-21-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/xihrch" },
+      { code: "KH26-22", team: "RED", is_sp: false, title: "爆裂愛してる", artist: "M!LK", audioUrl: "audio/KH26-22.mp3", pdfUrl: "pdf/KH26-22-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/llwrru" },
+      { code: "KH26-23", team: "WHITE", is_sp: false, title: "シンクロニシティ", artist: "乃木坂46", audioUrl: "audio/KH26-23.mp3", pdfUrl: "pdf/KH26-23-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/gafyoh" },
+      { code: "KH26-24", team: "WHITE", is_sp: false, title: "イイじゃん", artist: "M!LK", audioUrl: "audio/KH26-24.mp3", pdfUrl: "pdf/KH26-24-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/quxmpk" },
+      { code: "KH26-25", team: "RED", is_sp: false, title: "good day", artist: "Mrs. GREEN APPLE", audioUrl: "audio/KH26-25.mp3", pdfUrl: "pdf/KH26-25-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/cynncn" },
+      { code: "KH26-26", team: "WHITE", is_sp: false, title: "はちゃめちゃわちゃライフ！", artist: "FRUITS ZIPPER", audioUrl: "audio/KH26-26.mp3", pdfUrl: "pdf/KH26-26-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/ivbplu" },
+      { code: "KH26-27", team: "WHITE", is_sp: false, title: "ラストダンスあなたと", artist: "MISIA", audioUrl: "audio/KH26-27.mp3", pdfUrl: "pdf/KH26-27-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/wvvson" },
+      { code: "KH26-28", team: "RED", is_sp: false, title: "咲き誇れ", artist: "YOASOBI", audioUrl: "audio/KH26-28.mp3", pdfUrl: "pdf/KH26-28-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/eajcjw" },
+      { code: "KH26-29", team: "WHITE", is_sp: false, title: "My Revolution", artist: "渡辺美里", audioUrl: "audio/KH26-29.mp3", pdfUrl: "pdf/KH26-29-chorus-C.png", gumroad_url: "https://ttmwinds.gumroad.com/l/kfytwm" }
     ];
 
     const STORAGE_KEY_VOTES = "kh26_demo_votes_v1";
@@ -1038,6 +1052,7 @@
       $("backToStep2Btn").textContent = t("backToStep2");
       $("backToStep2Hint").textContent = t("backToStep2Hint");
       $("resSpBadge").textContent = t("spBadge");
+      $("resPdfBtn").textContent = t("previewPdfBtn");
       $("promoLabel").textContent = t("promoLabel");
       $("copyCodeBtn").textContent = t("copyBtn");
       $("copyBonusBtn").textContent = t("copyBtn");
@@ -1254,6 +1269,9 @@
               </div>
               <div class="flex items-center gap-1.5">
                 ${s.is_sp ? `<span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-gold text-[#3D2A00]">★ SP</span>` : ""}
+                <a href="${s.pdfUrl}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation();" class="pdf-preview-link flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-white hover:bg-[#FAF3EE] text-ink border border-[#DFD2C7] transition-colors">
+                  ${t("previewPdfShort")}
+                </a>
                 <button type="button" data-preview-code="${s.code}" class="preview-btn flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-1 rounded-full bg-[#FAF3EE] hover:bg-[#EFE6DC] text-[#5B4C46] border border-[#DFD2C7] transition-colors" aria-label="試聽 10 秒 ${s.title}">
                   <span>▶</span><span>10s</span>
                 </button>
@@ -1351,6 +1369,8 @@
       $("resTitle").textContent = w.title;
       $("resArtist").textContent = w.artist;
       $("resPromoCode").textContent = promoCode;
+      $("resPdfBtn").href = w.pdfUrl;
+      $("resPdfBtn").textContent = t("previewPdfBtn");
       $("resTeamBadge").outerHTML = teamBadgeHTML(w.team).replace("<span ", '<span id="resTeamBadge" ');
       $("resInstruments").innerHTML = renderLabeledInstrumentChips();
 
